@@ -49,7 +49,11 @@ Single-file exe (the same as the release):
 
 ## Android app (work in progress)
 
-Requires the .NET 10 SDK with the MAUI Android workload (`dotnet workload install maui-android`). Build the APK and install it on a phone connected over USB:
+Requires the .NET 10 SDK with the MAUI Android workload (`dotnet workload install maui-android`). On a PC without an Android SDK and JDK yet, install them once with:
+
+    dotnet build Tradewatch.Mobile -t:InstallAndroidDependencies -f net10.0-android -p:AndroidSdkDirectory="$env:LOCALAPPDATA\Android\Sdk" -p:AcceptAndroidSDKLicenses=True
+
+Build the APK and install it on a phone connected over USB:
 
     dotnet build Tradewatch.Mobile -c Release
     adb install -r Tradewatch.Mobile/bin/Release/net10.0-android/com.joseoguedes.tradewatch-Signed.apk

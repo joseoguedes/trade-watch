@@ -22,9 +22,10 @@
 
 		<SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
 
-		<!-- Reuse the Android SDK and JDK already installed for CLN (see workspace CLAUDE.md). -->
-		<AndroidSdkDirectory>$(UserProfile)\.bubblewrap\android_sdk</AndroidSdkDirectory>
-		<JavaSdkDirectory>$(UserProfile)\.bubblewrap\jdk21\jdk-21.0.12.1+1</JavaSdkDirectory>
+		<!-- Reuse the Android SDK and JDK installed for CLN when this PC has them; otherwise MAUI's
+		     defaults apply (see README: dotnet build -t:InstallAndroidDependencies). -->
+		<AndroidSdkDirectory Condition="Exists('$(UserProfile)\.bubblewrap\android_sdk')">$(UserProfile)\.bubblewrap\android_sdk</AndroidSdkDirectory>
+		<JavaSdkDirectory Condition="Exists('$(UserProfile)\.bubblewrap\jdk21\jdk-21.0.12.1+1')">$(UserProfile)\.bubblewrap\jdk21\jdk-21.0.12.1+1</JavaSdkDirectory>
 
 		<!-- One APK that works on any phone, not split per CPU. -->
 		<AndroidPackageFormat>apk</AndroidPackageFormat>
