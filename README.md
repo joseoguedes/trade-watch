@@ -40,6 +40,22 @@ Single-file exe (the same as the release):
 
     dotnet publish Tradewatch/Tradewatch.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish
 
+## Project layout
+
+- `Tradewatch.Core/` — the exchange list, `holidays.json` and the open/closed rules (`MarketClock`). Shared by both apps; no UI code.
+- `Tradewatch/` — the Windows app (WPF).
+- `Tradewatch.Mobile/` — the Android app (.NET MAUI), work in progress.
+- `Tradewatch.Tests/` — tests for `Tradewatch.Core`.
+
+## Android app (work in progress)
+
+Requires the .NET 10 SDK with the MAUI Android workload (`dotnet workload install maui-android`). Build the APK and install it on a phone connected over USB:
+
+    dotnet build Tradewatch.Mobile -c Release
+    adb install -r Tradewatch.Mobile/bin/Release/net10.0-android/com.joseoguedes.tradewatch-Signed.apk
+
+The APK is currently signed with a throwaway debug key; a permanent release key comes before any public release.
+
 ## Making a release
 
 Bump `<Version>` in `Tradewatch/Tradewatch.csproj`, commit, then tag and push:

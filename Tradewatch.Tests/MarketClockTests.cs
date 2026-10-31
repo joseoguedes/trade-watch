@@ -1,6 +1,5 @@
 using System.Globalization;
 using Tradewatch;
-using Tradewatch.ViewModels;
 
 namespace Tradewatch.Tests;
 
@@ -8,18 +7,18 @@ namespace Tradewatch.Tests;
 // at chosen moments. Times are written in the exchange's own local time unless the test says UTC.
 public class MarketClockTests
 {
-    private static readonly List<Exchange> Exchanges = MainViewModel.GetExchanges();
+    private static readonly List<Exchange> Exchanges = ExchangeData.GetExchanges();
     private static readonly Dictionary<string, Dictionary<string, string>> Holidays = new();
     private static readonly Dictionary<string, Dictionary<string, TimeSpan>> EarlyCloses = new();
 
-    static MarketClockTests() => MainViewModel.ReadEmbeddedHolidays(Holidays, EarlyCloses);
+    static MarketClockTests() => ExchangeData.ReadEmbeddedHolidays(Holidays, EarlyCloses);
 
     private static Exchange Find(string nameContains) => Exchanges.Single(e => e.Name.Contains(nameContains));
 
     private static MarketSnapshot AtUtc(string exchange, DateTime utc)
     {
         var e = Find(exchange);
-        var tz = TimeZoneInfo.FindSystemTimeZoneById(e.TimeZone);
+        var tz = ExchangeData.FindTimeZone(e.TimeZone);
         Holidays.TryGetValue(e.Name, out var h);
         EarlyCloses.TryGetValue(e.Name, out var ec);
         return MarketClock.Evaluate(e, tz, DateTime.SpecifyKind(utc, DateTimeKind.Utc), h, ec);
@@ -28,7 +27,7 @@ public class MarketClockTests
     // "yyyy-MM-dd HH:mm" in the exchange's local time
     private static MarketSnapshot At(string exchange, string local)
     {
-        var tz = TimeZoneInfo.FindSystemTimeZoneById(Find(exchange).TimeZone);
+        var tz = ExchangeData.FindTimeZone(Find(exchange).TimeZone);
         var t = DateTime.ParseExact(local, "yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
         return AtUtc(exchange, TimeZoneInfo.ConvertTimeToUtc(t, tz));
     }
@@ -213,7 +212,7 @@ public class MarketClockTests
     {
         Assert.All(Exchanges, e =>
         {
-            Assert.NotNull(TimeZoneInfo.FindSystemTimeZoneById(e.TimeZone));
+            Assert.NotNull(ExchangeData.FindTimeZone(e.TimeZone));
             Assert.True(e.Open < e.Close, $"{e.Name}: opens after it closes");
             if (e.LunchStart.HasValue)
             {

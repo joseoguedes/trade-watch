@@ -15,8 +15,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Built into the exe so the single-file release can't lose it. -->
-    <EmbeddedResource Include="holidays.json" LogicalName="holidays.json" />
+    <!-- Exchange list, holidays.json and the open/closed rules live here, shared with the Android app. -->
+    <ProjectReference Include="..\Tradewatch.Core\Tradewatch.Core.csproj" />
   </ItemGroup>
 
 </Project>

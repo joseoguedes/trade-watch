@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!-- Tradewatch for Android. Runs fully offline: the exchange list, holidays and
+	     open/closed rules all come from Tradewatch.Core, shared with the Windows app. -->
+	<PropertyGroup>
+		<TargetFramework>net10.0-android</TargetFramework>
+		<OutputType>Exe</OutputType>
+		<RootNamespace>Tradewatch.Mobile</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+		<MauiXamlInflator>SourceGen</MauiXamlInflator>
+
+		<ApplicationTitle>Tradewatch</ApplicationTitle>
+		<!-- Permanent once published to a store: never change it after a release. -->
+		<ApplicationId>com.joseoguedes.tradewatch</ApplicationId>
+
+		<!-- DisplayVersion is what users see; ApplicationVersion must go up by 1 every release. -->
+		<ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
+		<ApplicationVersion>1</ApplicationVersion>
+
+		<SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+
+		<!-- Reuse the Android SDK and JDK already installed for CLN (see workspace CLAUDE.md). -->
+		<AndroidSdkDirectory>$(UserProfile)\.bubblewrap\android_sdk</AndroidSdkDirectory>
+		<JavaSdkDirectory>$(UserProfile)\.bubblewrap\jdk21\jdk-21.0.12.1+1</JavaSdkDirectory>
+
+		<!-- One APK that works on any phone, not split per CPU. -->
+		<AndroidPackageFormat>apk</AndroidPackageFormat>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0A1E1C" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0A1E1C" BaseSize="128,128" />
+		<MauiImage Include="Resources\Images\*" />
+		<MauiFont Include="Resources\Fonts\*" />
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Tradewatch.Core\Tradewatch.Core.csproj" />
+	</ItemGroup>
+
+</Project>

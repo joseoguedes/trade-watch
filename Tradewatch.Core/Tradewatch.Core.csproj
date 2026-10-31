@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Shared by the Windows app (Tradewatch) and the Android app (Tradewatch.Android):
+       the exchange list, holiday data and open/closed rules. Keep it free of any UI code. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Tradewatch</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Built into the dll so both apps (and the single-file exe) always have it. -->
+    <EmbeddedResource Include="holidays.json" LogicalName="holidays.json" />
+  </ItemGroup>
+
+</Project>

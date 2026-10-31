@@ -5,10 +5,6 @@ using System.Windows.Media;
 
 namespace Tradewatch.Controls
 {
-    // A piece of an exchange's trading day, as fractions (0..1) of the viewer's local day.
-    // Extended = pre-market / after-hours.
-    public readonly record struct TimelineSegment(double Start, double End, bool Extended);
-
     // Thin 24-hour bar: trading segments, 6-hour ticks and a "now" line.
     // Drawn directly in OnRender so a grid full of them stays cheap.
     public class TimelineBar : FrameworkElement

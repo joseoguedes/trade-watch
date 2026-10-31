@@ -107,8 +107,8 @@ namespace Tradewatch
         }
         public bool IsEarlyClose => _earlyCloseNote != null;
 
-        private IReadOnlyList<Controls.TimelineSegment>? _timeline;
-        public IReadOnlyList<Controls.TimelineSegment>? Timeline
+        private IReadOnlyList<TimelineSegment>? _timeline;
+        public IReadOnlyList<TimelineSegment>? Timeline
         {
             get => _timeline;
             set { _timeline = value; OnPropertyChanged(nameof(Timeline)); }

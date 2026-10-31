@@ -1,4 +1,4 @@
-"""Build Tradewatch/holidays.json: holiday closures (with names) and early closes.
+"""Build Tradewatch.Core/holidays.json: holiday closures (with names) and early closes.
 
 Sources
 - exchange_calendars: trading calendars for ~60 exchanges (closures + early closes)
@@ -8,7 +8,7 @@ Sources
 Usage (from the trade-watch folder):
     python -m venv .venv
     .venv/Scripts/python -m pip install exchange_calendars holidays
-    .venv/Scripts/python tools/build_holidays.py Tradewatch/holidays.json
+    .venv/Scripts/python tools/build_holidays.py Tradewatch.Core/holidays.json
 
 Output format:
     { "<exchange name>": { "holidays": {"yyyy-mm-dd": "name"},
