@@ -1,5 +1,5 @@
 ; Inno Setup script for TradewatchSetup.exe. Built by the Release workflow; locally:
-;   iscc /DAppVersion=1.2.1 installer\Tradewatch.iss
+;   iscc /DAppVersion=1.2.2 installer\Tradewatch.iss
 ; It expects the single-file build in publish\Tradewatch.exe (see README "Building from source").
 
 #ifndef AppVersion
@@ -11,8 +11,8 @@
 AppId={{6F2C3B1E-8A4D-4E7B-9C1F-2D5E8A7B3C40}
 AppName=Tradewatch
 AppVersion={#AppVersion}
-AppPublisher=joseoguedes
-AppPublisherURL=https://github.com/joseoguedes/trade-watch
+AppPublisher=Temaki Studios
+AppPublisherURL=https://temakistudios.com
 ; Per-user install: no admin prompt, lives in %LOCALAPPDATA%\Programs\Tradewatch
 PrivilegesRequired=lowest
 DefaultDirName={localappdata}\Programs\Tradewatch
