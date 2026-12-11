@@ -17,8 +17,8 @@
 		<ApplicationId>com.joseoguedes.tradewatch</ApplicationId>
 
 		<!-- DisplayVersion is what users see; ApplicationVersion must go up by 1 every release. -->
-		<ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
-		<ApplicationVersion>1</ApplicationVersion>
+		<ApplicationDisplayVersion>1.0.1</ApplicationDisplayVersion>
+		<ApplicationVersion>2</ApplicationVersion>
 
 		<SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
 

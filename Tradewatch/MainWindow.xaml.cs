@@ -210,7 +210,7 @@ namespace Tradewatch
         {
             var version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
             MessageBox.Show(
-                $"Tradewatch {version?.ToString(3)}\n\nA simple app to track global market open hours.\nCreated by Jose.",
+                $"Tradewatch {version?.ToString(3)}\n\nA simple app to track global market open hours.\nMade by Temaki Studios.",
                 "About Tradewatch",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information

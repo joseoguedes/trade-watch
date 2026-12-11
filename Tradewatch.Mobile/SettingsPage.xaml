@@ -102,7 +102,7 @@
             <Label Text="About" Style="{StaticResource Section}" />
             <VerticalStackLayout Padding="16,10" Spacing="6">
                 <Label x:Name="VersionLabel" Style="{StaticResource Item}" FontAttributes="Bold" />
-                <Label Text="A simple app to track global market open hours. Created by Jose." Style="{StaticResource Hint}" />
+                <Label Text="A simple app to track global market open hours. Made by Temaki Studios." Style="{StaticResource Hint}" />
                 <Label Text="Works offline: exchange hours and holidays are built in, and nothing about you is collected or sent anywhere."
                        Style="{StaticResource Hint}" />
             </VerticalStackLayout>

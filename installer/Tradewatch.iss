@@ -1,5 +1,5 @@
 ; Inno Setup script for TradewatchSetup.exe. Built by the Release workflow; locally:
-;   iscc /DAppVersion=1.2.2 installer\Tradewatch.iss
+;   iscc /DAppVersion=1.2.3 installer\Tradewatch.iss
 ; It expects the single-file build in publish\Tradewatch.exe (see README "Building from source").
 
 #ifndef AppVersion
