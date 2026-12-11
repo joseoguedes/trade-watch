@@ -129,6 +129,6 @@ namespace Tradewatch
         }
 
         // Invariant culture: a Thai or Arabic Windows locale would otherwise change the calendar/year.
-        private static string DateKey(DateTime d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        public static string DateKey(DateTime d) => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     }
 }

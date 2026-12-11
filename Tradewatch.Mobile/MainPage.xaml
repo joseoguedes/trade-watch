@@ -4,59 +4,157 @@
              xmlns:tw="clr-namespace:Tradewatch;assembly=Tradewatch.Core"
              xmlns:vm="clr-namespace:Tradewatch.Mobile.ViewModels"
              xmlns:conv="clr-namespace:Tradewatch.Mobile.Converters"
+             xmlns:ctl="clr-namespace:Tradewatch.Mobile.Controls"
              x:Class="Tradewatch.Mobile.MainPage"
              x:DataType="vm:MainViewModel"
-             BackgroundColor="{StaticResource TwBackground}">
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{DynamicResource TwPage}">
 
     <ContentPage.Resources>
         <conv:StatusToColorConverter x:Key="StatusColor" />
+        <conv:PinGlyphConverter x:Key="PinGlyph" />
+        <conv:PinColorConverter x:Key="PinColor" />
+
+        <!-- One row: star | name, local time and hours | status and countdown, then the optional
+             timeline bar ("Today (your time)"). -->
+        <DataTemplate x:Key="Row" x:DataType="tw:Exchange">
+            <Grid ColumnDefinitions="44,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Padding="0,8,16,0" ColumnSpacing="8">
+                <Label Grid.RowSpan="3" Text="{Binding IsPinned, Converter={StaticResource PinGlyph}}"
+                       TextColor="{Binding IsPinned, Converter={StaticResource PinColor}}"
+                       FontSize="22" HorizontalOptions="Fill" VerticalOptions="Fill"
+                       HorizontalTextAlignment="Center" VerticalTextAlignment="Center">
+                    <Label.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnStarTapped" />
+                    </Label.GestureRecognizers>
+                </Label>
+                <Label Grid.Column="1" Text="{Binding Name}" FontSize="15" TextColor="{DynamicResource TwText}"
+                       LineBreakMode="TailTruncation" />
+                <Label Grid.Column="1" Grid.Row="1" FontSize="13" TextColor="{DynamicResource TwMuted}">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="Local " />
+                            <Span Text="{Binding LocalTime}" TextColor="{DynamicResource TwText}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+                <Label Grid.Column="2" Grid.Row="1" FontSize="13" HorizontalOptions="End" TextColor="{DynamicResource TwMuted}">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="Hours " />
+                            <Span Text="{Binding OpenCloseHours}" TextColor="{DynamicResource TwText}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+                <Label Grid.Column="2" FontSize="14" HorizontalOptions="End" MaximumWidthRequest="150"
+                       LineBreakMode="TailTruncation">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="● " TextColor="{Binding Status, Converter={StaticResource StatusColor}}" />
+                            <Span Text="{Binding StatusText}" FontAttributes="Bold" TextColor="{DynamicResource TwText}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+                <Label Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="2" Text="{Binding Countdown}" FontSize="13"
+                       TextColor="{DynamicResource TwText}" />
+                <Label Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="3" Text="{Binding EarlyCloseNote}"
+                       IsVisible="{Binding IsEarlyClose}" FontSize="12" TextColor="Orange" />
+                <VerticalStackLayout Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="4" Margin="0,6,0,0" Spacing="2"
+                                     IsVisible="{Binding ShowTimeline, Source={x:Static vm:MainViewModel.Options}, x:DataType=vm:DisplayOptions}">
+                    <ctl:TimelineView Segments="{Binding Timeline}" />
+                    <Label Text="{Binding TimelineTooltip}" FontSize="11" TextColor="{DynamicResource TwMuted}" />
+                </VerticalStackLayout>
+                <BoxView Grid.ColumnSpan="3" Grid.Row="5" HeightRequest="1" Margin="0,8,-16,0" Color="{DynamicResource TwRowLine}" />
+            </Grid>
+        </DataTemplate>
+
     </ContentPage.Resources>
 
-    <Grid RowDefinitions="Auto,Auto,*">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
 
-        <!-- Header: your local time and how many markets are open -->
-        <Grid Grid.Row="0" Padding="16,14" ColumnDefinitions="*,Auto" BackgroundColor="{StaticResource TwBar}">
-            <VerticalStackLayout>
-                <Label Text="Tradewatch" FontSize="22" FontFamily="OpenSansSemibold" TextColor="{StaticResource TwAccent}" />
-                <Label Text="{Binding OpenCount}" FontSize="13" TextColor="{StaticResource TwMuted}" />
-            </VerticalStackLayout>
-            <Label Grid.Column="1" Text="{Binding Clock}" FontSize="22" TextColor="White" VerticalOptions="Center" />
+        <!-- Local time, the Starred-only filter (the desktop's compact mode) and Settings -->
+        <Grid Grid.Row="0" Padding="16,0,4,0" ColumnDefinitions="*,52,52" BackgroundColor="{DynamicResource TwBar}" HeightRequest="56">
+            <Label VerticalOptions="Center" FontSize="20" TextColor="{DynamicResource TwBarText}">
+                <Label.FormattedText>
+                    <FormattedString>
+                        <Span Text="Local time: " />
+                        <Span Text="{Binding LocalTime}" FontAttributes="Bold" />
+                    </FormattedString>
+                </Label.FormattedText>
+            </Label>
+            <Label x:Name="StarFilter" Grid.Column="1" FontSize="24" HorizontalTextAlignment="Center" VerticalTextAlignment="Center"
+                   SemanticProperties.Description="Show starred exchanges only">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnStarFilterTapped" />
+                </Label.GestureRecognizers>
+            </Label>
+            <Label Grid.Column="2" Text="⚙" FontSize="26" TextColor="{DynamicResource TwBarText}"
+                   HorizontalTextAlignment="Center" VerticalTextAlignment="Center" SemanticProperties.Description="Settings">
+                <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnSettingsTapped" />
+                </Label.GestureRecognizers>
+            </Label>
         </Grid>
 
-        <!-- Next to open -->
-        <Border Grid.Row="1" Padding="16,8" StrokeThickness="0" BackgroundColor="{StaticResource TwGroupHeader}">
-            <Label Text="{Binding NextToOpen}" FontSize="13" TextColor="White" LineBreakMode="TailTruncation" />
+        <!-- Next to open: tap to jump to it -->
+        <Border Grid.Row="1" Padding="16,10" StrokeThickness="0" BackgroundColor="{DynamicResource TwStrip}">
+            <!-- The countdown keeps its own column so a long name can't push it off screen -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                <Label FontSize="14" LineBreakMode="TailTruncation">
+                    <Label.FormattedText>
+                        <FormattedString>
+                            <Span Text="Next to open: " TextColor="{DynamicResource TwMuted}" />
+                            <Span Text="{Binding NextToOpenName}" FontAttributes="Bold" TextColor="{DynamicResource TwAccent}" />
+                        </FormattedString>
+                    </Label.FormattedText>
+                </Label>
+                <Label Grid.Column="1" Text="{Binding NextToOpenCountdown}" FontSize="14" FontAttributes="Bold"
+                       TextColor="{DynamicResource TwText}" />
+            </Grid>
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnNextToOpenTapped" />
+            </Border.GestureRecognizers>
         </Border>
 
-        <!-- Exchanges grouped by region -->
-        <CollectionView Grid.Row="2" ItemsSource="{Binding Groups}" IsGrouped="True" SelectionMode="None">
+        <!-- What the timeline bars mean, and hour marks lined up with them -->
+        <VerticalStackLayout Grid.Row="2" Padding="16,6,16,4" Spacing="2" BackgroundColor="{DynamicResource TwStrip}"
+                             IsVisible="{Binding ShowTimeline, Source={x:Static vm:MainViewModel.Options}, x:DataType=vm:DisplayOptions}">
+            <Label FontSize="12" TextColor="{DynamicResource TwMuted}">
+                <Label.FormattedText>
+                    <FormattedString>
+                        <Span Text="Today in your time:  " FontAttributes="Bold" TextColor="{DynamicResource TwText}" />
+                        <Span Text="■ " TextColor="LimeGreen" />
+                        <Span Text="open   " />
+                        <Span Text="■ " TextColor="CornflowerBlue" />
+                        <Span Text="pre/after-hours   " />
+                        <Span Text="| " FontAttributes="Bold" TextColor="{DynamicResource TwNow}" />
+                        <Span Text="now" />
+                    </FormattedString>
+                </Label.FormattedText>
+            </Label>
+            <Grid Padding="36,0,0,0" ColumnDefinitions="*,*,*,*">
+                <Label Text="00h" FontSize="11" TextColor="{DynamicResource TwMuted}" />
+                <Label Grid.Column="1" Text="06h" FontSize="11" TextColor="{DynamicResource TwMuted}" />
+                <Label Grid.Column="2" Text="12h" FontSize="11" TextColor="{DynamicResource TwMuted}" />
+                <Label Grid.Column="3" Text="18h" FontSize="11" TextColor="{DynamicResource TwMuted}" />
+            </Grid>
+        </VerticalStackLayout>
+
+        <CollectionView x:Name="List" Grid.Row="3" ItemTemplate="{StaticResource Row}" SelectionMode="None">
             <CollectionView.GroupHeaderTemplate>
                 <DataTemplate x:DataType="vm:RegionGroup">
-                    <Label Text="{Binding Name}" Padding="16,14,16,6" FontSize="13" FontFamily="OpenSansSemibold"
-                           TextColor="{StaticResource TwAccent}" BackgroundColor="{StaticResource TwBackground}" />
+                    <Label Text="{Binding Name}" Padding="16,10" FontSize="14" FontAttributes="Bold"
+                           TextColor="{DynamicResource TwAccent}" BackgroundColor="{DynamicResource TwGroupBg}" />
                 </DataTemplate>
             </CollectionView.GroupHeaderTemplate>
-
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="tw:Exchange">
-                    <Grid Padding="16,10" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
-                        <Label Text="{Binding Name}" FontSize="15" TextColor="White" LineBreakMode="TailTruncation" />
-                        <Label Grid.Row="1" FontSize="12" TextColor="{StaticResource TwMuted}">
-                            <Label.FormattedText>
-                                <FormattedString>
-                                    <Span Text="{Binding LocalTime}" />
-                                    <Span Text="  ·  " />
-                                    <Span Text="{Binding OpenCloseHours}" />
-                                </FormattedString>
-                            </Label.FormattedText>
-                        </Label>
-                        <Label Grid.Column="1" Text="{Binding StatusText}" FontSize="14" FontFamily="OpenSansSemibold"
-                               HorizontalOptions="End" TextColor="{Binding Status, Converter={StaticResource StatusColor}}" />
-                        <Label Grid.Column="1" Grid.Row="1" Text="{Binding Countdown}" FontSize="12"
-                               HorizontalOptions="End" TextColor="{StaticResource TwMuted}" />
-                    </Grid>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
+            <CollectionView.EmptyView>
+                <Label Text="{Binding EmptyText}" Padding="32" FontSize="15" HorizontalTextAlignment="Center"
+                       TextColor="{DynamicResource TwMuted}" />
+            </CollectionView.EmptyView>
         </CollectionView>
+
+        <!-- Status bar -->
+        <Border Grid.Row="4" Padding="16,8" StrokeThickness="0" BackgroundColor="{DynamicResource TwStrip}">
+            <Label Text="{Binding MarketsOpenSummary}" FontSize="13" TextColor="{DynamicResource TwMuted}" />
+        </Border>
     </Grid>
 </ContentPage>

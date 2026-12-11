@@ -421,53 +421,11 @@ namespace Tradewatch.ViewModels
 
         private void BuildTimeline(Exchange e, TimeZoneInfo tz, DateTime dayStartUtc, DateTime dayEndUtc)
         {
-            var segments = new List<TimelineSegment>();
-            var sessions = new List<string>();
-            double total = (dayEndUtc - dayStartUtc).TotalMinutes;
             _holidays.TryGetValue(e.Name, out var holidays);
-
-            // The viewer's day can overlap up to three exchange-local dates.
-            var last = TimeZoneInfo.ConvertTimeFromUtc(dayEndUtc, tz).Date;
-            for (var d = TimeZoneInfo.ConvertTimeFromUtc(dayStartUtc, tz).Date.AddDays(-1); d <= last; d = d.AddDays(1))
-            {
-                if (e.WeekendDays.Contains(d.DayOfWeek)) continue;
-                if (holidays != null && holidays.ContainsKey(d.ToString("yyyy-MM-dd"))) continue;
-
-                _earlyCloses.TryGetValue(e.Name, out var earlyCloses);
-                var earlyClose = MarketClock.EarlyCloseOn(e, d, earlyCloses, out var normalClose);
-                var close = earlyClose ?? normalClose;
-                var lunchEnd = MarketClock.LunchEndOn(e, d.DayOfWeek);
-
-                void Add(TimeSpan from, TimeSpan to, bool extended)
-                {
-                    if (to <= from) return;
-                    var a = MarketClock.ToUtc(d + from, tz);
-                    var b = MarketClock.ToUtc(d + to, tz);
-                    double s = Math.Max(0, (a - dayStartUtc).TotalMinutes / total);
-                    double en = Math.Min(1, (b - dayStartUtc).TotalMinutes / total);
-                    if (en <= s) return;
-                    segments.Add(new TimelineSegment(s, en, extended));
-                    if (!extended)
-                        sessions.Add($"{a.ToLocalTime():HH:mm}–{b.ToLocalTime():HH:mm}");
-                }
-
-                if (e.PreMarketOpen.HasValue && e.PreMarketClose.HasValue)
-                    Add(e.PreMarketOpen.Value, e.PreMarketClose.Value, true);
-                if (e.LunchStart.HasValue && lunchEnd.HasValue && e.LunchStart.Value < close)
-                {
-                    Add(e.Open, e.LunchStart.Value, false);
-                    Add(lunchEnd.Value, close, false);
-                }
-                else
-                    Add(e.Open, close, false);
-                if (e.AfterHoursOpen.HasValue && e.AfterHoursClose.HasValue)
-                    Add(earlyClose ?? e.AfterHoursOpen.Value, e.AfterHoursClose.Value, true);
-            }
-
+            _earlyCloses.TryGetValue(e.Name, out var earlyCloses);
+            var (segments, sessions) = MarketTimeline.Build(e, tz, dayStartUtc, dayEndUtc, holidays, earlyCloses);
             e.Timeline = segments;
-            e.TimelineTooltip = sessions.Count > 0
-                ? "Trading today (your time): " + string.Join(", ", sessions)
-                : "No trading during your day";
+            e.TimelineTooltip = MarketTimeline.Tooltip(sessions);
         }
 
         private void LoadHolidays()

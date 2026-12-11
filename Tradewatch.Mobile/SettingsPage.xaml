@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- The desktop's File/Settings/Help menus as one screen. Always-on-top and Start with Windows
+     have no phone equivalent; notifications work without the app running. -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="Tradewatch.Mobile.SettingsPage"
+             Title="Settings"
+             BackgroundColor="{DynamicResource TwPage}">
+
+    <ContentPage.Resources>
+        <Style x:Key="Section" TargetType="Label">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="TextColor" Value="{DynamicResource TwAccent}" />
+            <Setter Property="BackgroundColor" Value="{DynamicResource TwGroupBg}" />
+            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="Margin" Value="0,12,0,0" />
+        </Style>
+        <Style x:Key="Item" TargetType="Label">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="TextColor" Value="{DynamicResource TwText}" />
+            <Setter Property="VerticalOptions" Value="Center" />
+        </Style>
+        <Style x:Key="Hint" TargetType="Label">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextColor" Value="{DynamicResource TwMuted}" />
+        </Style>
+        <Style TargetType="RadioButton">
+            <Setter Property="TextColor" Value="{DynamicResource TwText}" />
+            <Setter Property="BackgroundColor" Value="Transparent" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="Margin" Value="8,0" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="0,0,0,24">
+
+            <Label Text="Display" Style="{StaticResource Section}" Margin="0" />
+            <Grid ColumnDefinitions="*,Auto" Padding="16,6">
+                <Label Text="Dark theme" Style="{StaticResource Item}" />
+                <Switch x:Name="DarkSwitch" Grid.Column="1" Toggled="OnDarkToggled" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" Padding="16,6">
+                <Label Text="Group by region" Style="{StaticResource Item}" />
+                <Switch x:Name="GroupSwitch" Grid.Column="1" Toggled="OnGroupToggled" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" Padding="16,6">
+                <VerticalStackLayout VerticalOptions="Center">
+                    <Label Text="Show timeline" Style="{StaticResource Item}" />
+                    <Label Text="Each exchange's trading day in your own time" Style="{StaticResource Hint}" />
+                </VerticalStackLayout>
+                <Switch x:Name="TimelineSwitch" Grid.Column="1" Toggled="OnTimelineToggled" />
+            </Grid>
+            <Grid ColumnDefinitions="*,Auto" Padding="16,6">
+                <VerticalStackLayout VerticalOptions="Center">
+                    <Label Text="Starred only" Style="{StaticResource Item}" />
+                    <Label Text="Also the ★ button at the top of the list" Style="{StaticResource Hint}" />
+                </VerticalStackLayout>
+                <Switch x:Name="StarredSwitch" Grid.Column="1" Toggled="OnStarredToggled" />
+            </Grid>
+
+            <Label Text="Exchanges" Style="{StaticResource Section}" />
+            <Grid ColumnDefinitions="*,Auto" Padding="16,14">
+                <Label x:Name="ExchangesLabel" Style="{StaticResource Item}" />
+                <Label Grid.Column="1" Text="›" FontSize="24" TextColor="{DynamicResource TwMuted}" VerticalOptions="Center" />
+                <Grid.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnExchangesTapped" />
+                </Grid.GestureRecognizers>
+            </Grid>
+
+            <Label Text="Notifications" Style="{StaticResource Section}" />
+            <Label Text="When an exchange opens or closes" Style="{StaticResource Hint}" Padding="16,8,16,0" />
+            <VerticalStackLayout x:Name="NotifyGroup" RadioButtonGroup.GroupName="notify">
+                <RadioButton Content="All exchanges" Value="All" CheckedChanged="OnNotifyChanged" />
+                <RadioButton Content="Starred only" Value="Starred" CheckedChanged="OnNotifyChanged" />
+                <RadioButton Content="Off" Value="Off" CheckedChanged="OnNotifyChanged" />
+            </VerticalStackLayout>
+            <Label Text="Heads-up before an open" Style="{StaticResource Hint}" Padding="16,8,16,0" />
+            <VerticalStackLayout x:Name="HeadsUpGroup" RadioButtonGroup.GroupName="headsup">
+                <RadioButton Content="Off" Value="0" CheckedChanged="OnHeadsUpChanged" />
+                <RadioButton Content="5 minutes before" Value="5" CheckedChanged="OnHeadsUpChanged" />
+                <RadioButton Content="15 minutes before" Value="15" CheckedChanged="OnHeadsUpChanged" />
+                <RadioButton Content="30 minutes before" Value="30" CheckedChanged="OnHeadsUpChanged" />
+            </VerticalStackLayout>
+
+            <!-- Shown only when Android is holding notifications back -->
+            <Border x:Name="BlockedBox" Margin="16,8" Padding="12" StrokeThickness="1" Stroke="Orange" IsVisible="False">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Notifications are turned off for Tradewatch in Android's settings." Style="{StaticResource Item}" FontSize="14" />
+                    <Button Text="Open app settings" Clicked="OnOpenAppSettings" />
+                </VerticalStackLayout>
+            </Border>
+            <Border x:Name="ExactBox" Margin="16,8" Padding="12" StrokeThickness="1" Stroke="Orange" IsVisible="False">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Allow &quot;Alarms &amp; reminders&quot; so notifications arrive on the minute. Without it Android may deliver them a few minutes late."
+                           Style="{StaticResource Item}" FontSize="14" />
+                    <Button Text="Allow exact timing" Clicked="OnAllowExact" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="About" Style="{StaticResource Section}" />
+            <VerticalStackLayout Padding="16,10" Spacing="6">
+                <Label x:Name="VersionLabel" Style="{StaticResource Item}" FontAttributes="Bold" />
+                <Label Text="A simple app to track global market open hours. Created by Jose." Style="{StaticResource Hint}" />
+                <Label Text="Works offline: exchange hours and holidays are built in, and nothing about you is collected or sent anywhere."
+                       Style="{StaticResource Hint}" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

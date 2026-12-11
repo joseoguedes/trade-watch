@@ -1,3 +1,5 @@
+using Tradewatch.Mobile.Services;
+
 namespace Tradewatch.Mobile;
 
 public partial class App : Application
@@ -5,7 +7,11 @@ public partial class App : Application
 	public App()
 	{
 		InitializeComponent();
-		UserAppTheme = AppTheme.Dark;   // matches the desktop app's default; a light theme can come later
+		Theme.Apply(AppState.Settings.SelectedTheme != "Light");
+		// Re-arm the notification alarm on every launch (cheap, and covers a force-stop).
+		var c = Android.App.Application.Context;
+		MarketAlarms.EnsureChannel(c);
+		MarketAlarms.Reschedule(c);
 	}
 
 	protected override Window CreateWindow(IActivationState? activationState)
