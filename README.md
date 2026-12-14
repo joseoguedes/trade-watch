@@ -1,6 +1,8 @@
 # <img src="docs/logo.png" width="40" align="top"> Tradewatch
 
-A small Windows desktop app, and an Android app, that show at a glance which of the world's stock exchanges are open right now.
+A small Windows desktop app that shows at a glance which of the world's stock exchanges are open right now.
+
+Looking for the phone version? **Tradewatch Mobile** (Android) has its own repo: [joseoguedes/trade-watch-mobile](https://github.com/joseoguedes/trade-watch-mobile).
 
 ![Tradewatch main window](docs/screenshot.png)
 
@@ -42,28 +44,9 @@ Single-file exe (the same as the release):
 
 ## Project layout
 
-- `Tradewatch.Core/` — the exchange list, `holidays.json` and the open/closed rules (`MarketClock`). Shared by both apps; no UI code.
+- `Tradewatch.Core/` — the exchange list, `holidays.json` and the open/closed rules (`MarketClock`). No UI code. Tradewatch Mobile keeps its own copy in its repo.
 - `Tradewatch/` — the Windows app (WPF).
-- `Tradewatch.Mobile/` — the Android app (.NET MAUI).
 - `Tradewatch.Tests/` — tests for `Tradewatch.Core`.
-
-## Android app
-
-The same exchange list, holidays and open/closed rules as the Windows app, on a phone: live status and countdowns, next to open (tap it to jump there), stars and a Starred-only filter (the desktop's compact mode), group by region, the optional timeline, dark/light theme, and a choice of which exchanges to show. Open/close notifications and heads-ups (all, starred or off; 5/15/30 min before) arrive while the app is closed: one alarm is set for the next event (worked out by `MarketEvents` in `Tradewatch.Core`), so nothing runs in between. Android 7.0 or newer.
-
-Requires the .NET 10 SDK with the MAUI Android workload (`dotnet workload install maui-android`). On a PC without an Android SDK and JDK yet, install them once with:
-
-    dotnet build Tradewatch.Mobile -t:InstallAndroidDependencies -f net10.0-android -p:AndroidSdkDirectory="$env:LOCALAPPDATA\Android\Sdk" -p:AcceptAndroidSDKLicenses=True
-
-A debug build for a phone connected over USB:
-
-    dotnet build Tradewatch.Mobile -t:Run
-
-The signed release APK (`publish\Tradewatch-<version>.apk`):
-
-    .\build-android.ps1
-
-Releases are signed with a permanent key kept outside this repo; every update must be signed with the same key. Bump `ApplicationDisplayVersion` and add 1 to `ApplicationVersion` in `Tradewatch.Mobile.csproj` for each release.
 
 ## Making a release
 
@@ -80,7 +63,7 @@ See [tools/README.md](tools/README.md). India and China 2027 dates are estimates
 
 ## Privacy
 
-Tradewatch makes no network connections (the Android app doesn't even ask for internet access). Exchange hours and holidays are built into the app, and nothing about you or your use of it is collected or sent anywhere. Your settings stay on your device: on Windows in `%APPDATA%\Tradewatch\settings.json`.
+Tradewatch makes no network connections. Exchange hours and holidays are built into the app, and nothing about you or your use of it is collected or sent anywhere. Your settings stay on your PC, in `%APPDATA%\Tradewatch\settings.json`.
 
 ## Code signing policy
 

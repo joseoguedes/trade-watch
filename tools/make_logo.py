@@ -1,9 +1,6 @@
 """Draws the Tradewatch logo (a small blue pocket watch tilted to the right, green hands, black
-background) and writes every icon both apps use, from this one drawing:
+background) and writes the Windows app's icons, from this one drawing:
 
-  Tradewatch.Mobile/Resources/AppIcon/appicon.svg    Android icon background (black)
-  Tradewatch.Mobile/Resources/AppIcon/appiconfg.svg  Android icon foreground (the watch)
-  Tradewatch.Mobile/Resources/Splash/splash.svg      the watch shown while the app starts
   docs/logo.svg, docs/logo.png                       the full logo (README, website)
   Tradewatch/app.ico                                 Windows exe/installer icon, 16-256 px
 
@@ -87,11 +84,6 @@ def write(rel, text):
 def main():
     full = svg(watch(0.92))
     write("docs/logo.svg", full)
-    # Android masks the icon to a circle/squircle and only the middle ~66% is always visible,
-    # so the foreground watch is drawn smaller; the background layer is plain black.
-    write("Tradewatch.Mobile/Resources/AppIcon/appicon.svg", svg("", rounded=False))
-    write("Tradewatch.Mobile/Resources/AppIcon/appiconfg.svg", svg(watch(0.62), background=False))
-    write("Tradewatch.Mobile/Resources/Splash/splash.svg", svg(watch(0.92), background=False))
 
     big = render(full, 512)
     big.save(os.path.join(ROOT, "docs", "logo.png"))
